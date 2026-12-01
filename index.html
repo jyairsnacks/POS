@@ -1,34 +1,21 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Jyair’s Snacks and Treats — POS</title>
-  <style>body{margin:0;font:15px system-ui,sans-serif;background:#f4f7f8;color:#20242a}.loading{min-height:100vh;display:grid;place-items:center;text-align:center}.error{color:#b42318}</style>
-</head>
-<body>
-  <div class="loading" id="loading">Loading POS…</div>
-  <script>
-  (async () => {
-    const sourceUrl = 'https://raw.githubusercontent.com/jyairsnacks/POS/c2f7c49265ae8fa8ad305d324bfae5b564caa733/index.html';
-    try {
-      const response = await fetch(sourceUrl, { cache: 'no-store' });
-      if (!response.ok) throw new Error('Unable to load POS source (' + response.status + ')');
-      let html = await response.text();
-
-      const oldInit = "if(!Array.isArray(products)){products=seed;localStorage.setItem('jyairs-products',JSON.stringify(products))}";
-      const newInit = "if(!Array.isArray(products))products=[];seed.forEach(function(defaultProduct){if(!products.some(function(product){return product&&product.id===defaultProduct.id}))products.push(defaultProduct)});localStorage.setItem('jyairs-products',JSON.stringify(products));";
-
-      if (!html.includes(oldInit)) throw new Error('POS source initialization pattern was not found');
-      html = html.replace(oldInit, newInit);
-
-      document.open();
-      document.write(html);
-      document.close();
-    } catch (error) {
-      document.getElementById('loading').innerHTML = '<div><strong>POS could not load</strong><br><span class="error">' + error.message + '</span></div>';
-    }
-  })();
-  </script>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jyair’s Snacks and Treats — POS</title>
+</head><body>
+<p id="loading">Loading POS…</p>
+<script>
+(function(){
+  var seed=[
+    {id:'fruit-soda',name:'JK’s Fruit Soda',desc:'12 oz ₱29 · 16 oz ₱39',category:'Drinks',emoji:'🥤',piecePrice:29,unit:'cup',type:'soda',stockQty:0,available:true},
+    {id:'graham',name:'Graham Balls',desc:'1 piece ₱7 · 3 pieces ₱20',category:'Snacks',emoji:'🍡',piecePrice:7,bundleQty:3,bundlePrice:20,unit:'piece',stockQty:0,available:true},
+    {id:'mini-donut',name:'JJ’s Mini Donut',desc:'Currently unavailable',category:'Snacks',emoji:'🍩',piecePrice:0,unit:'piece',stockQty:0,available:false,unavailable:true}
+  ];
+  var saved=[];
+  try{var value=JSON.parse(localStorage.getItem('jyairs-products')||'[]');if(Array.isArray(value))saved=value}catch(e){}
+  seed.forEach(function(item){if(!saved.some(function(p){return p&&p.id===item.id}))saved.push(item)});
+  localStorage.setItem('jyairs-products',JSON.stringify(saved));
+  location.replace('restore-products.html');
+})();
+</script>
+</body></html>
