@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Restore Jyair's POS Products</title>
+  <style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;background:#f4f7f8;color:#20242a}section{background:white;border:1px solid #e4e9ec;border-radius:14px;padding:24px;text-align:center}</style>
+</head>
+<body>
+<section><h2>Restoring products…</h2><p id="status">Please keep this page open.</p></section>
+<script>
+(function(){
+  var defaults=[
+    {id:'fruit-soda',name:'JK’s Fruit Soda',desc:'12 oz ₱29 · 16 oz ₱39',category:'Drinks',emoji:'🥤',piecePrice:29,unit:'cup',type:'soda',stockQty:0,available:true},
+    {id:'graham',name:'Graham Balls',desc:'1 piece ₱7 · 3 pieces ₱20',category:'Snacks',emoji:'🍡',piecePrice:7,bundleQty:3,bundlePrice:20,unit:'piece',stockQty:0,available:true},
+    {id:'mini-donut',name:'JJ’s Mini Donut',desc:'Currently unavailable',category:'Snacks',emoji:'🍩',piecePrice:0,unit:'piece',stockQty:0,available:false,unavailable:true}
+  ];
+  function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}}
+  var saved=read('jyairs-products',[]);
+  var products=Array.isArray(saved)?saved.slice():[];
+  defaults.forEach(function(item){
+    var index=products.findIndex(function(p){return p&&p.id===item.id});
+    if(index<0){products.push(item)}
+  });
+  localStorage.setItem('jyairs-products',JSON.stringify(products));
+  var categories=read('jyairs-categories',['Drinks','Snacks','Other']);
+  if(!Array.isArray(categories))categories=['Drinks','Snacks','Other'];
+  ['Drinks','Snacks','Other'].forEach(function(c){if(!categories.some(function(x){return String(x).toUpperCase()===c.toUpperCase()}))categories.push(c)});
+  localStorage.setItem('jyairs-categories',JSON.stringify(categories));
+  document.getElementById('status').textContent='Products restored. Returning to POS…';
+  setTimeout(function(){location.replace('index.html')},800);
+})();
+</script>
+</body>
+</html>
